@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сколько сегодня бабок поднял Роберт?</title>
+<meta name="description" content="Онлайн-счётчик в реальном времени. Цифра только растёт. Не спрашивайте, откуда данные.">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Сколько сегодня бабок поднял Роберт?">
+<meta property="og:description" content="Онлайн-счётчик в реальном времени. Цифра только растёт.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#ffd166;
+    --gold-2:#ff9f1c;
+    --cream:#f7f2e8;
+    --ink:#07070b;
+    --rate:3210;
+  }
+
+  *{box-sizing:border-box}
+
+  html,body{height:100%}
+
+  body{
+    margin:0;
+    min-height:100svh;
+    background:var(--ink);
+    color:var(--cream);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── фон ─────────────────────────────────────────── */
+  .photo{
+    position:fixed;
+    inset:-2%;
+    background-image:url("bg.jpg");
+    background-size:cover;
+    background-position:center 32%;
+    background-repeat:no-repeat;
+    opacity:0;
+    transition:opacity 1.2s ease;
+    animation:drift 38s ease-in-out infinite alternate;
+    z-index:0;
+  }
+  .photo.is-loaded{opacity:1}
+
+  @keyframes drift{
+    from{transform:scale(1.04) translate3d(0,0,0)}
+    to  {transform:scale(1.12) translate3d(0,-1.2%,0)}
+  }
+
+  /* заглушка, если фото ещё не положили */
+  .fallback{
+    position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(120% 80% at 50% 110%, rgba(255,159,28,.22), transparent 60%),
+      radial-gradient(90% 60% at 50% 0%, rgba(90,120,200,.20), transparent 65%),
+      linear-gradient(180deg,#0a0b10 0%,#0d0f16 40%,#07070b 100%);
+  }
+
+  .veil{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:
+      linear-gradient(180deg,rgba(4,4,8,.78) 0%,rgba(4,4,8,.28) 26%,rgba(4,4,8,0) 46%,rgba(4,4,8,.30) 66%,rgba(4,4,8,.88) 100%),
+      radial-gradient(120% 90% at 50% 50%, transparent 45%, rgba(0,0,0,.55) 100%);
+  }
+
+  .grain{
+    position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    animation:grain 1.1s steps(3) infinite;
+  }
+
+  @keyframes grain{
+    0%{transform:translate(0,0)}33%{transform:translate(-2%,1.5%)}66%{transform:translate(1.5%,-2%)}100%{transform:translate(0,0)}
+  }
+
+  /* ── дождь из рублей ─────────────────────────────── */
+  .rain{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  .rain span{
+    position:absolute;top:-8vh;
+    font-family:Unbounded,sans-serif;
+    font-size:clamp(22px,2.7vw,46px);
+    font-weight:600;
+    color:rgba(255,209,102,.30);
+    text-shadow:0 0 22px rgba(255,169,60,.30);
+    animation:fall linear forwards;
+    will-change:transform;
+  }
+  @keyframes fall{
+    to{transform:translate3d(var(--dx,0),118vh,0) rotate(var(--rot,180deg))}
+  }
+
+  /* ── каркас ──────────────────────────────────────── */
+  main{
+    position:relative;z-index:3;
+    min-height:100svh;
+    padding:clamp(16px,3.4vw,46px) clamp(18px,4vw,56px) clamp(18px,3.2vw,40px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-between;
+    text-align:center;
+  }
+
+  .top{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-size:clamp(10px,1.05vw,13px);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:rgba(247,242,232,.72);
+  }
+
+  .chip{
+    display:inline-flex;align-items:center;gap:.55em;
+    padding:.5em .9em;
+    border-radius:999px;
+    border:1px solid rgba(255,209,102,.32);
+    background:rgba(10,10,14,.42);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    white-space:nowrap;
+  }
+  .dot{
+    width:.5em;height:.5em;border-radius:50%;
+    background:#57e389;
+    box-shadow:0 0 0 0 rgba(87,227,137,.65);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    70%{box-shadow:0 0 0 .55em rgba(87,227,137,0)}
+    100%{box-shadow:0 0 0 0 rgba(87,227,137,0)}
+  }
+
+  .stamp{color:rgba(247,242,232,.6);white-space:nowrap}
+  .stamp b{color:rgba(255,209,102,.92);font-weight:600}
+
+  /* ── заголовок ───────────────────────────────────── */
+  h1{
+    margin:clamp(10px,2vh,28px) 0 auto;
+    font-family:Unbounded,Inter,sans-serif;
+    font-weight:800;
+    font-size:clamp(22px,4.6vw,64px);
+    line-height:1.06;
+    letter-spacing:-.02em;
+    text-wrap:balance;
+    text-shadow:0 6px 40px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.65);
+  }
+  h1 .q{
+    display:block;
+    background:linear-gradient(180deg,#fff8e2 0%,#ffd769 40%,#ffab2e 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 8px 26px rgba(255,150,20,.28));
+  }
+
+  /* ── счётчик ─────────────────────────────────────── */
+  .counter{
+    width:100%;
+    display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.1vh,14px);
+    padding-bottom:clamp(4px,1vh,14px);
+  }
+
+  /* ── плашка «бабки» ─────────────────────────────── */
+  .babki-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:.75em;
+    padding:.42em .95em .42em 1.05em;
+    border-radius:999px;
+    border:1px solid rgba(255,138,180,.26);
+    background:linear-gradient(180deg,rgba(58,18,34,.42),rgba(24,8,16,.42));
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05);
+    cursor:pointer;
+    user-select:none;
+    font-size:clamp(9px,.92vw,11px);
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:rgba(255,190,215,.8);
+    transition:border-color .2s ease, background .2s ease, transform .15s ease;
+  }
+  .babki-pill:hover{
+    border-color:rgba(255,138,180,.45);
+    background:linear-gradient(180deg,rgba(74,24,44,.5),rgba(30,10,20,.5));
+  }
+  .babki-pill:active{transform:scale(.99)}
+
+  .pill-num{
+    font-size:clamp(19px,2.5vw,32px);
+    font-weight:900;
+    letter-spacing:-.03em;
+    line-height:1;
+    padding:0 .06em;
+    font-variant-numeric:tabular-nums;
+    background-image:linear-gradient(180deg,#fff6fa 0%,#ffc2d8 42%,#ff7aa8 74%,#f2487f 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 6px 20px rgba(242,72,127,.35));
+  }
+
+  .pill-next{
+    font-size:.92em;
+    letter-spacing:.08em;
+    color:rgba(255,190,215,.55);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  .pill-sep{width:1px;height:1.1em;background:rgba(255,138,180,.28)}
+
+  .credit{
+    font-size:clamp(9px,.95vw,11px);
+    font-style:italic;
+    letter-spacing:.06em;
+    color:rgba(247,242,232,.34);
+  }
+
+  .label{
+    display:flex;align-items:center;gap:.9em;
+    font-size:clamp(9px,1vw,12px);
+    letter-spacing:.34em;
+    text-transform:uppercase;
+    color:rgba(255,209,102,.85);
+    white-space:nowrap;
+  }
+  .label::before,.label::after{
+    content:"";height:1px;width:clamp(20px,7vw,90px);
+    background:linear-gradient(90deg,transparent,rgba(255,209,102,.55));
+  }
+  .label::after{transform:scaleX(-1)}
+
+  .digits{
+    font-weight:900;
+    font-size:clamp(40px,9vw,140px);
+    line-height:.9;
+    letter-spacing:-.045em;
+    font-variant-numeric:tabular-nums;
+    color:#fffaf0;
+    text-shadow:
+      0 0 1px rgba(255,255,255,.5),
+      0 8px 40px rgba(255,150,20,.30),
+      0 18px 60px rgba(0,0,0,.7);
+    cursor:pointer;
+    user-select:none;
+    display:flex;align-items:baseline;justify-content:center;
+    gap:.06em;
+    transition:transform .18s cubic-bezier(.2,.9,.2,1);
+  }
+  .digits:active{transform:scale(.985)}
+  .digits .num{
+    background:linear-gradient(180deg,#fffdf6 0%,#ffe7ad 32%,#ffc84d 64%,#ff9d1c 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+    transform:translateZ(0);
+  }
+  .digits .cur{
+    margin-left:.16em;
+    font-size:.40em;
+    font-weight:800;
+    letter-spacing:0;
+    color:rgba(255,209,102,.9);
+    text-shadow:0 0 30px rgba(255,150,20,.5);
+    transform:translateY(-.18em);
+  }
+
+  .meta{
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+    gap:.5em .9em;
+    font-size:clamp(10px,1.15vw,14px);
+    color:rgba(247,242,232,.62);
+    letter-spacing:.02em;
+    max-width:min(92vw,880px);
+  }
+  .meta .sep{opacity:.35}
+  .meta .rate{color:#8ef0b4;font-weight:600;font-variant-numeric:tabular-nums}
+  .meta .fake{color:rgba(247,242,232,.45);font-style:italic}
+
+  /* всплывающие плюсы */
+  .pop{
+    position:fixed;z-index:5;pointer-events:none;
+    font-weight:900;font-size:clamp(16px,2.2vw,28px);
+    color:#8ef0b4;text-shadow:0 6px 24px rgba(0,0,0,.6);
+    animation:pop 1.1s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  @keyframes pop{
+    0%{opacity:0;transform:translate(-50%,0) scale(.8)}
+    18%{opacity:1;transform:translate(-50%,-18px) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-120px) scale(.95)}
+  }
+
+  /* подсказка внизу */
+  .hint{
+    position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0);
+    z-index:4;pointer-events:none;
+    text-align:center;
+    font-size:clamp(9px,.95vw,11px);
+    letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(247,242,232,.24);
+    padding:0 16px 10px;
+  }
+
+  @media (max-width:640px){
+    .top{font-size:9px;letter-spacing:.1em}
+    .stamp{display:none}
+    h1{font-size:clamp(20px,6.4vw,34px);margin-top:6px}
+    .digits{font-size:clamp(34px,12vw,64px);letter-spacing:-.055em}
+    .babki-pill{gap:.55em;padding:.4em .8em .4em .9em;font-size:9px;letter-spacing:.13em}
+    .pill-num{font-size:20px}
+    .pill-next{letter-spacing:.05em}
+    .meta{font-size:10px}
+  }
+
+  @media (max-height:520px){
+    h1{font-size:clamp(18px,3vw,30px)}
+    .digits{font-size:clamp(34px,8vw,80px)}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .photo,.grain,.dot{animation:none}
+    .rain{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="fallback"></div>
+<div class="photo" id="photo"></div>
+<div class="veil"></div>
+<div class="grain"></div>
+<div class="rain" id="rain" aria-hidden="true"></div>
+
+<main>
+  <div class="top">
+    <span class="chip"><i class="dot"></i>аудит в реальном времени</span>
+    <span class="stamp">сегодня, <b id="today">—</b></span>
+  </div>
+
+  <h1>
+    Сколько сегодня бабок
+    <span class="q">поднял Роберт?</span>
+  </h1>
+
+  <div class="counter">
+    <div class="babki-pill" id="babkiBox" title="нажми, станет больше" role="status" aria-live="off">
+      <span>бабок сегодня</span>
+      <span class="pill-sep" aria-hidden="true"></span>
+      <span class="pill-num" id="babki">0</span>
+      <span class="pill-sep" aria-hidden="true"></span>
+      <span class="pill-next">+1 через <span id="babkiNext">15:00</span></span>
+    </div>
+
+    <div class="label">итого на сегодня</div>
+    <div class="digits" id="digits" title="нажми, станет больше" role="status" aria-live="off">
+      <span class="num" id="num">0</span><span class="cur">₽</span>
+    </div>
+    <div class="meta">
+      <span class="rate">+<span id="rate">3 210</span> ₽ каждую секунду</span>
+      <span class="sep">·</span>
+      <span>≈ $<span id="usd">0</span></span>
+    </div>
+
+    <div class="credit">данные предоставил отдел независимого аудита</div>
+  </div>
+</main>
+
+<div class="hint">счётчик не останавливается. как и он.</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var nf = new Intl.NumberFormat("ru-RU");
+  var RATE = 3210;            // ₽ в секунду
+  var FX = 91.4;              // ₽ за доллар
+  var TEAM = 0.16;            // «доля мамы» — на всякий случай
+
+  var numEl  = document.getElementById("num");
+  var usdEl  = document.getElementById("usd");
+  var rateEl = document.getElementById("rate");
+  var todayEl = document.getElementById("today");
+  var babkiEl = document.getElementById("babki");
+  var babkiNextEl = document.getElementById("babkiNext");
+
+  // ── фото-фон ─────────────────────────────────────
+  var photo = document.getElementById("photo");
+  var probe = new Image();
+  probe.onload = function () { photo.classList.add("is-loaded"); };
+  probe.src = "bg.jpg";
+
+  // ── дата ─────────────────────────────────────────
+  var months = ["января","февраля","марта","апреля","мая","июня",
+                "июля","августа","сентября","октября","ноября","декабря"];
+  var now = new Date();
+  todayEl.textContent = now.getDate() + " " + months[now.getMonth()];
+
+  // ── база на сегодня (одна и та же у всех, растёт весь день) ──
+  var seed = now.getFullYear() * 372 + now.getMonth() * 31 + now.getDate();
+  var BASE = 3800000 + (seed * 7919) % 2900000;
+
+  var bonus = 0;
+  try { bonus = Number(sessionStorage.getItem("robert-bonus") || 0) || 0; } catch (e) {}
+
+  var bonusBabki = 0;
+  try { bonusBabki = Number(sessionStorage.getItem("robert-babki") || 0) || 0; } catch (e) {}
+
+  var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+  // одна бабка в 15 минут — торопиться некуда
+  var BABKI_EVERY = 15 * 60;
+  var BABKI_BASE = seed % 3;
+
+  function value(ts) {
+    var t = (ts - midnight) / 1000;
+    // «микро-колебания рынка», чтобы цифра жила
+    var wobble = Math.sin(t / 6.3) * 220 + Math.sin(t / 2.17) * 90;
+    return Math.max(0, BASE + t * RATE + wobble + bonus);
+  }
+
+  function babkiValue(ts) {
+    var t = (ts - midnight) / 1000;
+    return Math.max(0, BABKI_BASE + Math.floor(t / BABKI_EVERY) + bonusBabki);
+  }
+
+  function clock(sec) {
+    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  // ── отрисовка ────────────────────────────────────
+  var last = "", lastBabki = "", lastNext = "";
+  function frame() {
+    var ts = Date.now();
+    var v = value(ts);
+    var text = nf.format(Math.floor(v));
+    if (text !== last) {
+      numEl.textContent = text;
+      usdEl.textContent = nf.format(Math.round(v / FX));
+      last = text;
+    }
+
+    var b = nf.format(babkiValue(ts));
+    if (b !== lastBabki) { babkiEl.textContent = b; lastBabki = b; }
+
+    var t = Math.floor((ts - midnight) / 1000);
+    var next = clock(BABKI_EVERY - (t % BABKI_EVERY));
+    if (next !== lastNext) { babkiNextEl.textContent = next; lastNext = next; }
+
+    requestAnimationFrame(frame);
+  }
+
+  rateEl.textContent = nf.format(RATE);
+  frame();
+
+  // ── дождь из рублей ──────────────────────────────
+  var rain = document.getElementById("rain");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function drop() {
+    if (rain.childElementCount > 34) return;
+    var s = document.createElement("span");
+    s.textContent = Math.random() > 0.55 ? "₽" : "$";
+    s.style.left = (Math.random() * 100) + "vw";
+    s.style.setProperty("--dx", (Math.random() * 16 - 8) + "vw");
+    s.style.setProperty("--rot", (Math.random() * 360 - 180) + "deg");
+    s.style.animationDuration = (6 + Math.random() * 6) + "s";
+    s.style.opacity = (0.3 + Math.random() * 0.65).toFixed(2);
+    rain.appendChild(s);
+    s.addEventListener("animationend", function () { s.remove(); });
+  }
+
+  if (!reduce) {
+    for (var i = 0; i < 14; i++) setTimeout(drop, i * 130);
+    setInterval(drop, 240);
+  }
+
+  // ── пасхалка: ткни в цифру ───────────────────────
+  function pop(text, x, y, color) {
+    var p = document.createElement("div");
+    p.className = "pop";
+    p.textContent = text;
+    if (color) p.style.color = color;
+    p.style.left = (x || window.innerWidth / 2) + "px";
+    p.style.top  = (y || window.innerHeight * 0.6) + "px";
+    document.body.appendChild(p);
+    setTimeout(function () { p.remove(); }, 1200);
+  }
+
+  var digits = document.getElementById("digits");
+  digits.addEventListener("click", function (e) {
+    var add = 100000 + Math.floor(Math.random() * 900000);
+    bonus += add;
+    try { sessionStorage.setItem("robert-bonus", String(bonus)); } catch (err) {}
+
+    pop("+" + nf.format(add) + " ₽", e.clientX, e.clientY);
+    for (var j = 0; j < 5; j++) setTimeout(drop, j * 90);
+  });
+
+  var babkiBox = document.getElementById("babkiBox");
+  babkiBox.addEventListener("click", function (e) {
+    bonusBabki += 1;
+    try { sessionStorage.setItem("robert-babki", String(bonusBabki)); } catch (err) {}
+
+    pop("+1 бабка", e.clientX, e.clientY, "#ff9dc2");
+    lastBabki = "";
+    frame();
+  });
+
+  // ── не засыпаем во вкладке ───────────────────────
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { last = ""; frame(); }
+  });
+})();
+</script>
+</body>
+</html>
