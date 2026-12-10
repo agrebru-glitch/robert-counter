@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Сколько сегодня бабок поднял Роберт?</title>
+<title>Сколько сегодня бабок наебал Роберт?</title>
 <meta name="description" content="Онлайн-счётчик в реальном времени. Цифра только растёт. Не спрашивайте, откуда данные.">
 <meta name="color-scheme" content="dark">
-<meta property="og:title" content="Сколько сегодня бабок поднял Роберт?">
+<meta property="og:title" content="Сколько сегодня бабок наебал Роберт?">
 <meta property="og:description" content="Онлайн-счётчик в реальном времени. Цифра только растёт.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E">
@@ -36,25 +36,21 @@
     -webkit-font-smoothing:antialiased;
   }
 
-  /* ── фон ─────────────────────────────────────────── */
+  /* ── фон: слайдшоу ──────────────────────────────── */
+  .photos{position:fixed;inset:0;z-index:0;overflow:hidden}
+
   .photo{
-    position:fixed;
+    position:absolute;
     inset:-2%;
-    background-image:url("bg.jpg");
     background-size:cover;
     background-position:center 32%;
     background-repeat:no-repeat;
     opacity:0;
-    transition:opacity 1.2s ease;
-    animation:drift 38s ease-in-out infinite alternate;
-    z-index:0;
+    transform:scale(1.06);
+    transition:opacity 1.8s ease-in-out, transform 16s ease-out;
+    will-change:opacity, transform;
   }
-  .photo.is-loaded{opacity:1}
-
-  @keyframes drift{
-    from{transform:scale(1.04) translate3d(0,0,0)}
-    to  {transform:scale(1.12) translate3d(0,-1.2%,0)}
-  }
+  .photo.active{opacity:1;transform:scale(1.13)}
 
   /* заглушка, если фото ещё не положили */
   .fallback{
@@ -68,7 +64,7 @@
   .veil{
     position:fixed;inset:0;z-index:1;pointer-events:none;
     background:
-      linear-gradient(180deg,rgba(4,4,8,.78) 0%,rgba(4,4,8,.28) 26%,rgba(4,4,8,0) 46%,rgba(4,4,8,.30) 66%,rgba(4,4,8,.88) 100%),
+      linear-gradient(180deg,rgba(4,4,8,.88) 0%,rgba(4,4,8,.46) 24%,rgba(4,4,8,.06) 46%,rgba(4,4,8,.34) 66%,rgba(4,4,8,.9) 100%),
       radial-gradient(120% 90% at 50% 50%, transparent 45%, rgba(0,0,0,.55) 100%);
   }
 
@@ -329,19 +325,54 @@
     .digits{font-size:clamp(34px,8vw,80px)}
   }
 
+  /* подсказка-курсор */
+  .cursor{
+    position:fixed;left:0;top:0;z-index:60;pointer-events:none;
+    opacity:0;
+    transform:translate(-120px,-120px);
+    transition:transform 1.05s cubic-bezier(.22,.9,.24,1), opacity .3s ease;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));
+  }
+  .cursor.show{opacity:1}
+  .cursor.tap svg{animation:tap .32s ease}
+  @keyframes tap{50%{transform:scale(.8)}}
+
+  .ripple{
+    position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;
+    border:2px solid rgba(255,209,102,.95);
+    opacity:0;transform:translate(-50%,-50%);
+  }
+  .cursor.tap .ripple{animation:ripple .65s ease-out}
+  @keyframes ripple{
+    0%{opacity:.95;width:10px;height:10px}
+    100%{opacity:0;width:54px;height:54px}
+  }
+
   @media (prefers-reduced-motion:reduce){
     .photo,.grain,.dot{animation:none}
-    .rain{display:none}
+    .rain,.cursor{display:none}
   }
 </style>
 </head>
 <body>
 
 <div class="fallback"></div>
-<div class="photo" id="photo"></div>
+<div class="photos" id="photos">
+  <div class="photo" data-src="bg/1.jpg"></div>
+  <div class="photo" data-src="bg/2.jpg"></div>
+  <div class="photo" data-src="bg/3.jpg"></div>
+  <div class="photo" data-src="bg/4.jpg"></div>
+</div>
 <div class="veil"></div>
 <div class="grain"></div>
 <div class="rain" id="rain" aria-hidden="true"></div>
+
+<div class="cursor" id="cursor" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+    <path d="M4 2.2 19.4 12l-6.6 1.5L9.7 21z" fill="#fff" stroke="#0b0b10" stroke-width="1.7" stroke-linejoin="round"/>
+  </svg>
+  <i class="ripple"></i>
+</div>
 
 <main>
   <div class="top">
@@ -351,7 +382,7 @@
 
   <h1>
     Сколько сегодня бабок
-    <span class="q">поднял Роберт?</span>
+    <span class="q">наебал Роберт?</span>
   </h1>
 
   <div class="counter">
@@ -395,11 +426,33 @@
   var babkiEl = document.getElementById("babki");
   var babkiNextEl = document.getElementById("babkiNext");
 
-  // ── фото-фон ─────────────────────────────────────
-  var photo = document.getElementById("photo");
-  var probe = new Image();
-  probe.onload = function () { photo.classList.add("is-loaded"); };
-  probe.src = "bg.jpg";
+  // ── фон: слайдшоу ────────────────────────────────
+  var photos = Array.prototype.slice.call(document.querySelectorAll(".photo"));
+  var photoIndex = 0;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  photos.forEach(function (el) {
+    var url = el.getAttribute("data-src");
+    if (!url) return;
+    el.style.backgroundImage = 'url("' + url + '")';
+    var im = new Image();
+    im.src = url;
+  });
+
+  function showPhoto(i) {
+    photos.forEach(function (el, j) {
+      el.classList.toggle("active", j === i);
+    });
+  }
+
+  showPhoto(0);
+
+  if (photos.length > 1 && !reduce) {
+    setInterval(function () {
+      photoIndex = (photoIndex + 1) % photos.length;
+      showPhoto(photoIndex);
+    }, 10000);
+  }
 
   // ── дата ─────────────────────────────────────────
   var months = ["января","февраля","марта","апреля","мая","июня",
@@ -467,7 +520,6 @@
 
   // ── дождь из рублей ──────────────────────────────
   var rain = document.getElementById("rain");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function drop() {
     if (rain.childElementCount > 34) return;
@@ -518,6 +570,31 @@
     lastBabki = "";
     frame();
   });
+
+  // ── подсказка: на это можно нажать ───────────────
+  var cursorEl = document.getElementById("cursor");
+  var hintTargets = [digits, babkiBox];
+  var hintIndex = 0;
+
+  function showHint() {
+    if (document.hidden) return;
+    var el = hintTargets[hintIndex];
+    hintIndex = (hintIndex + 1) % hintTargets.length;
+    var r = el.getBoundingClientRect();
+    if (!r.width) return;
+    var x = r.left + r.width * 0.6;
+    var y = r.top + r.height * 0.55;
+    cursorEl.style.transform = "translate(" + x + "px," + y + "px)";
+    cursorEl.classList.add("show");
+    setTimeout(function () { cursorEl.classList.add("tap"); }, 880);
+    setTimeout(function () { cursorEl.classList.remove("tap"); }, 1300);
+    setTimeout(function () { cursorEl.classList.remove("show"); }, 2000);
+  }
+
+  if (!reduce) {
+    setTimeout(showHint, 2300);
+    setInterval(showHint, 6200);
+  }
 
   // ── не засыпаем во вкладке ───────────────────────
   document.addEventListener("visibilitychange", function () {
