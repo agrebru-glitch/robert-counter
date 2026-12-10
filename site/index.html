@@ -368,7 +368,7 @@
 <div class="rain" id="rain" aria-hidden="true"></div>
 
 <div class="cursor" id="cursor" aria-hidden="true">
-  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
     <path d="M4 2.2 19.4 12l-6.6 1.5L9.7 21z" fill="#fff" stroke="#0b0b10" stroke-width="1.7" stroke-linejoin="round"/>
   </svg>
   <i class="ripple"></i>
@@ -582,8 +582,8 @@
     hintIndex = (hintIndex + 1) % hintTargets.length;
     var r = el.getBoundingClientRect();
     if (!r.width) return;
-    var x = r.left + r.width * 0.6;
-    var y = r.top + r.height * 0.55;
+    var x = r.left + r.width * 0.62;
+    var y = r.top + r.height * 0.45;
     cursorEl.style.transform = "translate(" + x + "px," + y + "px)";
     cursorEl.classList.add("show");
     setTimeout(function () { cursorEl.classList.add("tap"); }, 880);
