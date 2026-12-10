@@ -98,7 +98,7 @@
   main{
     position:relative;z-index:3;
     min-height:100svh;
-    padding:clamp(16px,3.4vw,46px) clamp(18px,4vw,56px) clamp(18px,3.2vw,40px);
+    padding:clamp(34px,6.5vh,86px) clamp(18px,4vw,56px) clamp(48px,6.6vh,76px);
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -106,16 +106,16 @@
     text-align:center;
   }
 
-  .top{
-    width:100%;
+  .corner{
+    position:fixed;
+    left:clamp(14px,2.2vw,30px);
+    bottom:calc(clamp(12px,2.2vh,26px) + env(safe-area-inset-bottom, 0px));
+    z-index:6;
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    font-size:clamp(10px,1.05vw,13px);
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:rgba(247,242,232,.72);
+    flex-wrap:wrap;
+    gap:.5em .85em;
+    pointer-events:none;
   }
 
   .chip{
@@ -123,10 +123,14 @@
     padding:.5em .9em;
     border-radius:999px;
     border:1px solid rgba(255,209,102,.32);
-    background:rgba(10,10,14,.42);
+    background:rgba(10,10,14,.5);
     backdrop-filter:blur(8px);
     -webkit-backdrop-filter:blur(8px);
     white-space:nowrap;
+    font-size:clamp(9px,.92vw,11px);
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:rgba(247,242,232,.78);
   }
   .dot{
     width:.5em;height:.5em;border-radius:50%;
@@ -139,12 +143,18 @@
     100%{box-shadow:0 0 0 0 rgba(87,227,137,0)}
   }
 
-  .stamp{color:rgba(247,242,232,.6);white-space:nowrap}
-  .stamp b{color:rgba(255,209,102,.92);font-weight:600}
+  .stamp{
+    font-size:clamp(9px,.92vw,11px);
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:rgba(247,242,232,.5);
+    white-space:nowrap;
+  }
+  .stamp b{color:rgba(255,209,102,.9);font-weight:600}
 
   /* ── заголовок ───────────────────────────────────── */
   h1{
-    margin:clamp(10px,2vh,28px) 0 auto;
+    margin:0 0 auto;
     font-family:Unbounded,Inter,sans-serif;
     font-weight:800;
     font-size:clamp(22px,4.6vw,64px);
@@ -310,14 +320,16 @@
   }
 
   @media (max-width:640px){
-    .top{font-size:9px;letter-spacing:.1em}
-    .stamp{display:none}
+    .corner{left:12px;bottom:calc(10px + env(safe-area-inset-bottom, 0px));gap:.4em .6em}
+    .chip{font-size:9px;letter-spacing:.1em;padding:.45em .75em}
+    .stamp{font-size:9px;letter-spacing:.1em}
     h1{font-size:clamp(20px,6.4vw,34px);margin-top:6px}
     .digits{font-size:clamp(34px,12vw,64px);letter-spacing:-.055em}
     .babki-pill{gap:.55em;padding:.4em .8em .4em .9em;font-size:9px;letter-spacing:.13em}
     .pill-num{font-size:20px}
     .pill-next{letter-spacing:.05em}
     .meta{font-size:10px}
+    .hint{display:none}
   }
 
   @media (max-height:520px){
@@ -375,11 +387,6 @@
 </div>
 
 <main>
-  <div class="top">
-    <span class="chip"><i class="dot"></i>аудит в реальном времени</span>
-    <span class="stamp">сегодня, <b id="today">—</b></span>
-  </div>
-
   <h1>
     Сколько сегодня бабок
     <span class="q">наебал Роберт?</span>
@@ -407,6 +414,11 @@
     <div class="credit">данные предоставил отдел независимого аудита</div>
   </div>
 </main>
+
+<div class="corner">
+  <span class="chip"><i class="dot"></i>аудит в реальном времени</span>
+  <span class="stamp">сегодня, <b id="today">—</b></span>
+</div>
 
 <div class="hint">счётчик не останавливается. как и он.</div>
 
@@ -585,10 +597,14 @@
     var x = r.left + r.width * 0.62;
     var y = r.top + r.height * 0.45;
     cursorEl.style.transform = "translate(" + x + "px," + y + "px)";
+    cursorEl.style.opacity = "1";
     cursorEl.classList.add("show");
     setTimeout(function () { cursorEl.classList.add("tap"); }, 880);
     setTimeout(function () { cursorEl.classList.remove("tap"); }, 1300);
-    setTimeout(function () { cursorEl.classList.remove("show"); }, 2000);
+    setTimeout(function () {
+      cursorEl.classList.remove("show");
+      cursorEl.style.opacity = "0";
+    }, 2000);
   }
 
   if (!reduce) {
